@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product-Based DSA Interview Progress Tracker</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#687386;--line:#e7ebf2;
+  --accent:#635bff;--accent2:#8b5cf6;--green:#16a34a;--yellow:#f59e0b;--red:#ef4444;
+  --shadow:0 12px 35px rgba(25,35,55,.08);--radius:18px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:rgba(245,247,251,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{max-width:1400px;margin:auto;padding:16px 22px;display:flex;gap:18px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:0 8px 20px rgba(99,91,255,.25)}
+.brand h1{font-size:18px;margin:0}.brand span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--card);padding:9px 13px;border-radius:11px;color:var(--text);font-weight:700}.btn:hover{border-color:#c9cde0;transform:translateY(-1px)}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.wrap{max-width:1400px;margin:auto;padding:28px 22px 60px}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin:12px 0 22px}.hero h2{font-size:32px;letter-spacing:-1px;margin:0 0 8px}.hero p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}.stat b{font-size:26px}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.progress{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s ease}
+.controls{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.search{flex:1;min-width:230px;border:1px solid var(--line);background:#fafbfe;border-radius:11px;padding:11px 13px;outline:none}.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,91,255,.1)}.filter{border:1px solid var(--line);background:#fafbfe;border-radius:11px;padding:10px 12px}.tiny{font-size:12px;color:var(--muted)}
+.category{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin:12px 0;overflow:hidden;box-shadow:0 6px 22px rgba(25,35,55,.045)}
+.cat-head{display:flex;align-items:center;gap:12px;padding:16px 18px;user-select:none;cursor:pointer}.cat-head:hover{background:#fafbff}.chev{width:28px;height:28px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;transition:.25s}.category.closed .chev{transform:rotate(-90deg)}.cat-title{flex:1}.cat-title strong{font-size:16px}.cat-title small{color:var(--muted);margin-left:8px}.cat-progress{width:150px}.cat-progress .progress{margin:0}.cat-count{font-size:12px;color:var(--muted);min-width:58px;text-align:right}
+.cat-body{border-top:1px solid var(--line)}.category.closed .cat-body{display:none}
+.row{display:grid;grid-template-columns:42px 1fr auto auto auto;gap:12px;align-items:center;padding:13px 18px;border-bottom:1px solid #f0f2f6;transition:.18s}.row:last-child{border-bottom:0}.row:hover{background:#fbfcff}.row.done .qtext{text-decoration:line-through;color:#8992a3}
+.check{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}.qtext{font-weight:650}.meta{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.pill{font-size:11px;padding:4px 7px;border-radius:999px;font-weight:800}.easy{background:#e9f9ef;color:#138a42}.medium{background:#fff5dc;color:#a26400}.hard{background:#ffe9e9;color:#c52f2f}.company{background:#f0efff;color:#554bc4;font-weight:700}.icon{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:10px;display:grid;place-items:center;color:#687386;transition:.18s}.icon:hover{border-color:#c9cde0;transform:translateY(-1px)}.star.on{color:#f59e0b;background:#fffaf0;border-color:#f8d78b}.note.on{color:var(--accent);background:#f5f3ff;border-color:#dcd8ff}
+.empty{padding:35px;text-align:center;color:var(--muted);display:none}.footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+.modal-back{position:fixed;inset:0;background:rgba(15,20,35,.45);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}.modal-back.show{display:flex}.modal{background:#fff;width:min(650px,100%);border-radius:20px;box-shadow:0 25px 80px rgba(0,0,0,.22);overflow:hidden}.modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}.modal-head h3{margin:0;font-size:17px}.modal-body{padding:20px}.notearea{width:100%;min-height:190px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:14px;outline:none}.notearea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,91,255,.1)}.modal-foot{padding:14px 20px;background:#fafbfe;display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;right:20px;bottom:20px;background:#172033;color:#fff;padding:12px 15px;border-radius:11px;opacity:0;transform:translateY(10px);transition:.25s;z-index:60;font-size:13px}.toast.show{opacity:1;transform:translateY(0)}
+.dark{
+  --bg:#0b1020;--card:#12192b;--text:#eef2ff;--muted:#9aa5bd;--line:#273149;
+  --shadow:0 12px 35px rgba(0,0,0,.22);
+}
+.dark .top{background:rgba(11,16,32,.88)}
+.dark .controls,.dark .stat,.dark .category,.dark .modal,.dark .icon,.dark .btn{background:#12192b;color:var(--text)}
+.dark .search,.dark .filter,.dark .notearea{background:#0f1627;color:var(--text);border-color:var(--line)}
+.dark .cat-head:hover,.dark .row:hover{background:#151e33}
+.dark .cat-body,.dark .row{border-color:#273149}
+.dark .progress{background:#202a40}
+.dark .modal-foot{background:#0f1627}
+.dark .easy{background:#123322;color:#70e19a}.dark .medium{background:#3b2b08;color:#f6c866}.dark .hard{background:#3c171c;color:#ff8d97}.dark .company{background:#211d45;color:#b8afff}
+.dark .toast{background:#eef2ff;color:#12192b}
+
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.hero{align-items:flex-start;flex-direction:column}.cat-progress{width:110px}.row{grid-template-columns:34px 1fr auto auto}.row .difficulty-col{display:none}}
+@media(max-width:600px){.wrap{padding:20px 12px 45px}.nav{padding:12px}.stats{grid-template-columns:1fr 1fr}.stats .stat{padding:14px}.hero h2{font-size:25px}.cat-count{display:none}.row{grid-template-columns:28px 1fr auto}.row .note,.row .star{display:grid}.company{font-size:10px}.actions .btn span{display:none}}
+
+.daily-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.daily-head{display:flex;justify-content:space-between;align-items:center;gap:15px}.daily-head h3{margin:0 0 4px;font-size:18px}.daily-head p{margin:0;color:var(--muted);font-size:12px}.daily-actions{display:flex;gap:8px;flex-wrap:wrap}
+.daily-progress-wrap{display:flex;align-items:center;gap:12px;margin:15px 0 12px}.daily-progress{height:9px;flex:1;background:#edf0f6;border-radius:20px;overflow:hidden}.daily-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#22c55e);transition:width .35s ease}
+.todo-list{display:grid;gap:8px}.todo-item{display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.todo-item.done .todo-title{text-decoration:line-through;color:var(--muted)}.todo-title{font-weight:700}.todo-meta{font-size:11px;color:var(--muted);margin-top:3px}.todo-remove{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}.todo-empty{padding:12px 0;color:var(--muted);font-size:13px}
+.question-actions{display:flex;gap:6px}.linkbtn{display:inline-grid;place-items:center;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--text);height:34px;padding:0 12px;border-radius:10px;font-size:12px;font-weight:800}.linkbtn:hover{border-color:#c9cde0;transform:translateY(-1px)}.linkbtn.solve{color:var(--accent)}
+.history-list{display:grid;gap:10px;max-height:400px;overflow:auto}.history-day{border:1px solid var(--line);border-radius:12px;padding:12px}.history-day strong{display:block}.history-day span{font-size:12px;color:var(--muted)}
+.add-select{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text)}
+@media(max-width:700px){.daily-head{align-items:flex-start;flex-direction:column}.todo-item{grid-template-columns:28px 1fr auto}.todo-item .todo-links{display:none}.question-actions .linkbtn{padding:0 9px}.row{grid-template-columns:28px 1fr auto auto}.row .difficulty-col{display:none}}
+
+.page-overlay{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;overflow:auto;padding:28px 22px 60px}
+.page-overlay.show{display:block}
+.page-topbar{max-width:1200px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.page-topbar h2{margin:0 0 5px;font-size:28px}.page-topbar p{margin:0;color:var(--muted);font-size:13px}
+.todo-page-card{max-width:1200px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+</style>
+</head>
+<body>
+<header class="top"><div class="nav">
+  <div class="brand"><div class="logo">✓</div><div><h1>Product DSA Tracker</h1><span>Product-based company interview questions</span></div></div>
+  <div class="actions">
+    <button class="btn" onclick="toggleTheme()">🌙 <span>Dark mode</span></button>
+    <button class="btn primary" onclick="openTodoPage()">🎯 To-Do List</button>
+    <button class="btn" onclick="expandAll()">Expand all</button>
+    <button class="btn" onclick="collapseAll()">Collapse all</button>
+    <button class="btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <div><h2>Master the interview list. One problem at a time.</h2><p>Track solved questions, mark important problems, and keep your own notes — everything is saved automatically in your browser.</p></div>
+</section>
+
+<section class="stats">
+  <div class="stat"><b id="total">0</b><span>Total questions</span></div>
+  <div class="stat"><b id="solved">0</b><span>Solved</span><div class="progress"><i id="overallBar"></i></div></div>
+  <div class="stat"><b id="starred">0</b><span>Starred / revisit</span></div>
+  <div class="stat"><b id="noted">0</b><span>Questions with notes</span></div>
+</section>
+
+<section class="controls">
+  <input id="search" class="search" placeholder="Search questions, companies or categories…" oninput="render()">
+  <select id="difficulty" class="filter" onchange="render()"><option value="">All difficulties</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+  <select id="company" class="filter" onchange="render()"><option value="">All companies</option></select>
+  <select id="status" class="filter" onchange="render()"><option value="">All status</option><option value="done">Solved</option><option value="todo">Unsolved</option><option value="star">Starred</option><option value="note">With notes</option></select>
+  <button class="btn" onclick="clearFilters()">Clear filters</button>
+  <span class="tiny">Direct problem links sourced for every question.</span>
+</section>
+
+<div id="categories"></div>
+<div id="empty" class="empty">No questions match your filters. Try a different search or clear the filters.</div>
+<div class="footer">Progress is stored locally in your browser. Your notes never leave this page unless you export them.</div>
+</main>
+
+<div id="modalBack" class="modal-back" onclick="closeIfBackdrop(event)">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Notes</h3><button class="icon" onclick="closeModal()">✕</button></div>
+    <div class="modal-body"><textarea id="noteArea" class="notearea" placeholder="Write your approach, edge cases, mistakes, complexity, links, or revision notes…"></textarea></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveNote()">Save note</button></div>
+  </div>
+</div>
+
+<div id="todoPage" class="page-overlay">
+  <div class="page-topbar">
+    <div>
+      <h2>🎯 Today's To-Do List</h2>
+      <p id="todoPageLabel"></p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="openAddTodo()">＋ Add questions</button>
+      <button class="btn" onclick="showHistory()">📅 Past progress</button>
+      <button class="btn primary" onclick="closeTodoPage()">← Back to tracker</button>
+    </div>
+  </div>
+  <div class="todo-page-card">
+    <div class="daily-progress-wrap">
+      <div class="daily-progress"><i id="dailyBar"></i></div>
+      <strong id="dailyCount">0 / 0</strong>
+    </div>
+    <div id="todoList" class="todo-list"></div>
+    <div id="todoEmpty" class="todo-empty">Add questions you want to solve today.</div>
+  </div>
+</div>
+
+<div id="addTodoBack" class="modal-back" onclick="closeAddBackdrop(event)">
+  <div class="modal">
+    <div class="modal-head"><h3>Add to today's To-Do</h3><button class="icon" onclick="closeAddTodo()">✕</button></div>
+    <div class="modal-body">
+      <input id="todoSearch" class="search" style="width:100%;margin-bottom:10px" placeholder="Search a question…" oninput="renderTodoChoices()">
+      <select id="todoSelect" class="add-select" size="8"></select>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeAddTodo()">Cancel</button><button class="btn primary" onclick="addSelectedTodo()">Add selected</button></div>
+  </div>
+</div>
+
+<div id="historyBack" class="modal-back" onclick="closeHistoryBackdrop(event)">
+  <div class="modal">
+    <div class="modal-head"><h3>📅 Past Daily Progress</h3><button class="icon" onclick="closeHistory()">✕</button></div>
+    <div class="modal-body"><div id="historyList" class="history-list"></div></div>
+    <div class="modal-foot"><button class="btn" onclick="closeHistory()">Close</button></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const DATA = [
+  {"id": 1, "category": "Maths", "difficulty": "Easy", "question": "Minimum steps to make a product equal to one", "companies": ["Amazon"]},
+  {"id": 2, "category": "Maths", "difficulty": "Medium", "question": "Missing Point of a Parallelogram", "companies": ["Morgan Stanley"]},
+  {"id": 3, "category": "Maths", "difficulty": "Medium", "question": "Count of the sum of consecutive", "companies": ["DE Shaw"]},
+  {"id": 4, "category": "Arrays", "difficulty": "Easy", "question": "Even and Odd", "companies": ["Paytm"]},
+  {"id": 5, "category": "Arrays", "difficulty": "Easy", "question": "Find all pairs with a given sum", "companies": ["MakeMyTrip"]},
+  {"id": 6, "category": "Arrays", "difficulty": "Easy", "question": "Triplet Sum in Array", "companies": ["Samsung"]},
+  {"id": 7, "category": "Arrays", "difficulty": "Medium", "question": "Kadane's Algorithm", "companies": ["Microsoft"]},
+  {"id": 8, "category": "Arrays", "difficulty": "Medium", "question": "Count pairs in an array divisible by K", "companies": ["PayPal"]},
+  {"id": 9, "category": "Arrays", "difficulty": "Hard", "question": "Number of subsets with product less than k", "companies": ["Morgan Stanley"]},
+  {"id": 10, "category": "Searching and Sorting", "difficulty": "Easy", "question": "Sort an array of 0s, 1s, and 2s", "companies": ["Amazon"]},
+  {"id": 11, "category": "Searching and Sorting", "difficulty": "Medium", "question": "Maximum Intervals Overlap", "companies": ["Visa"]},
+  {"id": 12, "category": "Searching and Sorting", "difficulty": "Medium", "question": "Capacity To Ship Packages Within D Days", "companies": ["DE Shaw"]},
+  {"id": 13, "category": "Searching and Sorting", "difficulty": "Medium", "question": "Distribute candies", "companies": ["Microsoft"]},
+  {"id": 14, "category": "Searching and Sorting", "difficulty": "Medium", "question": "Binary Matrix with at most K 1s", "companies": ["Media.net"]},
+  {"id": 15, "category": "Searching and Sorting", "difficulty": "Hard", "question": "Allocate minimum number of pages", "companies": ["Amazon"]},
+  {"id": 16, "category": "Matrix", "difficulty": "Easy", "question": "Search in Sorted 2d matrix", "companies": ["Adobe"]},
+  {"id": 17, "category": "Matrix", "difficulty": "Medium", "question": "Find Nth element of spiral matrix", "companies": ["Amazon"]},
+  {"id": 18, "category": "Matrix", "difficulty": "Medium", "question": "Row with maximum 1s", "companies": ["Morgan Stanley"]},
+  {"id": 19, "category": "Matrix", "difficulty": "Medium", "question": "Count all possible paths from top left to bottom right", "companies": ["Adobe"]},
+  {"id": 20, "category": "Matrix", "difficulty": "Medium", "question": "Find rectangle with corners as 1", "companies": ["Flipkart"]},
+  {"id": 21, "category": "Strings", "difficulty": "Medium", "question": "Longest Palindromic Subsequence", "companies": ["Microsoft"]},
+  {"id": 22, "category": "Strings", "difficulty": "Medium", "question": "Count number of substrings", "companies": ["DE Shaw"]},
+  {"id": 23, "category": "Strings", "difficulty": "Medium", "question": "Print Anagrams together", "companies": ["Microsoft"]},
+  {"id": 24, "category": "Strings", "difficulty": "Medium", "question": "Longest substring without repeating characters", "companies": ["Amazon"]},
+  {"id": 25, "category": "Strings", "difficulty": "Medium", "question": "Substrings of length k with k-1 distinct elements", "companies": ["Amazon"]},
+  {"id": 26, "category": "Strings", "difficulty": "Medium", "question": "Sum of two large numbers", "companies": ["Amazon"]},
+  {"id": 27, "category": "Strings", "difficulty": "Medium", "question": "Multiply two strings", "companies": ["Microsoft"]},
+  {"id": 28, "category": "Strings", "difficulty": "Hard", "question": "Longest substring to form a Palindrome", "companies": ["Samsung"]},
+  {"id": 29, "category": "Bit Magic", "difficulty": "Easy", "question": "Non Repeating Numbers", "companies": ["Samsung"]},
+  {"id": 30, "category": "Bit Magic", "difficulty": "Medium", "question": "Maximum XOR of two numbers in an array", "companies": ["Flipkart"]},
+  {"id": 31, "category": "Bit Magic", "difficulty": "Medium", "question": "Construct list using given q XOR queries", "companies": ["Google"]},
+  {"id": 32, "category": "Bit Magic", "difficulty": "Hard", "question": "Minimum X (xor) A", "companies": ["Adobe"]},
+  {"id": 33, "category": "Recursion", "difficulty": "Medium", "question": "Check if a word exists in a grid or not", "companies": ["Microsoft"]},
+  {"id": 34, "category": "Recursion", "difficulty": "Medium", "question": "Generate All Possible Parentheses", "companies": ["Microsoft"]},
+  {"id": 35, "category": "Recursion", "difficulty": "Hard", "question": "Solve the Sudoku", "companies": ["Microsoft"]},
+  {"id": 36, "category": "Linked List", "difficulty": "Easy", "question": "Finding middle element in a Linked List", "companies": ["Microsoft"]},
+  {"id": 37, "category": "Linked List", "difficulty": "Easy", "question": "Delete without head pointer", "companies": ["Morgan Stanley"]},
+  {"id": 38, "category": "Linked List", "difficulty": "Medium", "question": "Merge two sorted Linked Lists", "companies": ["Amazon"]},
+  {"id": 39, "category": "Linked List", "difficulty": "Medium", "question": "Reverse alternate nodes in Link List", "companies": ["Amazon"]},
+  {"id": 40, "category": "Linked List", "difficulty": "Medium", "question": "Flattening a Linked List", "companies": ["Amazon", "Microsoft"]},
+  {"id": 41, "category": "Linked List", "difficulty": "Medium", "question": "Remove loop in Linked List", "companies": ["Adobe"]},
+  {"id": 42, "category": "Linked List", "difficulty": "Medium", "question": "Clone a Linked List with next and random pointer", "companies": ["Amazon"]},
+  {"id": 43, "category": "Linked List", "difficulty": "Medium", "question": "Intersection point in Y shaped Linked Lists", "companies": ["Samsung"]},
+  {"id": 44, "category": "Linked List", "difficulty": "Hard", "question": "Reorder Linked List", "companies": ["Amazon"]},
+  {"id": 45, "category": "Stack", "difficulty": "Medium", "question": "Next Greater Element", "companies": ["MakeMyTrip"]},
+  {"id": 46, "category": "Stack", "difficulty": "Medium", "question": "Clone a stack without extra space", "companies": ["Flipkart"]},
+  {"id": 47, "category": "Stack", "difficulty": "Medium", "question": "Infix to postfix", "companies": ["Microsoft"]},
+  {"id": 48, "category": "Stack", "difficulty": "Medium", "question": "Remove K digits", "companies": ["Microsoft"]},
+  {"id": 49, "category": "Stack", "difficulty": "Medium", "question": "Restrictive Candy Crush", "companies": ["Goldman Sachs"]},
+  {"id": 50, "category": "Stack", "difficulty": "Medium", "question": "Reverse each word in a given string", "companies": ["Microsoft"]},
+  {"id": 51, "category": "Stack", "difficulty": "Medium", "question": "Number following a pattern", "companies": ["Amazon", "Goldman Sachs"]},
+  {"id": 52, "category": "Queue", "difficulty": "Medium", "question": "First non-repeating character in a stream", "companies": ["Amazon"]},
+  {"id": 53, "category": "Queue", "difficulty": "Medium", "question": "Rotten Oranges", "companies": ["Flipkart"]},
+  {"id": 54, "category": "Queue", "difficulty": "Medium", "question": "Maximum of all subarrays of size K", "companies": ["OYO"]},
+  {"id": 55, "category": "Heap", "difficulty": "Medium", "question": "Kth smallest element", "companies": ["Morgan Stanley"]},
+  {"id": 56, "category": "Heap", "difficulty": "Medium", "question": "Minimum cost of ropes", "companies": ["OYO"]},
+  {"id": 57, "category": "Heap", "difficulty": "Medium", "question": "Kth element in Matrix", "companies": ["Amazon"]},
+  {"id": 58, "category": "Heap", "difficulty": "Hard", "question": "Find median in a stream", "companies": ["DE Shaw"]},
+  {"id": 59, "category": "Tree", "difficulty": "Easy", "question": "Largest value in each level of Binary Tree", "companies": ["Amazon"]},
+  {"id": 60, "category": "Tree", "difficulty": "Easy", "question": "Diameter of Tree", "companies": ["Microsoft"]},
+  {"id": 61, "category": "Tree", "difficulty": "Easy", "question": "Maximum GCD of siblings of a binary tree", "companies": ["Samsung"]},
+  {"id": 62, "category": "Tree", "difficulty": "Easy", "question": "Mirror tree", "companies": ["Adobe"]},
+  {"id": 63, "category": "Tree", "difficulty": "Medium", "question": "Single Valued Subtree", "companies": ["Media.net"]},
+  {"id": 64, "category": "Tree", "difficulty": "Medium", "question": "Minimum distance between two given nodes", "companies": ["Amazon"]},
+  {"id": 65, "category": "Tree", "difficulty": "Medium", "question": "Connect nodes at same level", "companies": ["Amazon"]},
+  {"id": 66, "category": "Tree", "difficulty": "Medium", "question": "Maximum sum leaf to root path", "companies": ["Morgan Stanley"]},
+  {"id": 67, "category": "Tree", "difficulty": "Medium", "question": "Check if Subtree", "companies": ["Paytm"]},
+  {"id": 68, "category": "Tree", "difficulty": "Medium", "question": "Construct Tree from Preorder Traversal", "companies": ["Amazon"]},
+  {"id": 69, "category": "Tree", "difficulty": "Medium", "question": "Clone Binary Tree with random pointer", "companies": ["DE Shaw"]},
+  {"id": 70, "category": "Tree", "difficulty": "Medium", "question": "Maximum sum of non-adjacent nodes", "companies": ["Morgan Stanley"]},
+  {"id": 71, "category": "Tree", "difficulty": "Hard", "question": "Burn Binary Tree", "companies": ["Adobe", "Amazon", "Google"]},
+  {"id": 72, "category": "Binary Search Tree", "difficulty": "Medium", "question": "Largest BST in a Binary Tree", "companies": ["Microsoft"]},
+  {"id": 73, "category": "Binary Search Tree", "difficulty": "Medium", "question": "BST to Greater Sum Tree", "companies": ["Amazon"]},
+  {"id": 74, "category": "Binary Search Tree", "difficulty": "Medium", "question": "Check if BST", "companies": ["Microsoft"]},
+  {"id": 75, "category": "Binary Search Tree", "difficulty": "Medium", "question": "BST to Max Heap", "companies": ["DE Shaw"]},
+  {"id": 76, "category": "Binary Search Tree", "difficulty": "Medium", "question": "Remove BST keys outside given range", "companies": ["Samsung"]},
+  {"id": 77, "category": "Binary Search Tree", "difficulty": "Hard", "question": "Sorted Linked List to BST", "companies": ["Amazon"]},
+  {"id": 78, "category": "Graph", "difficulty": "Medium", "question": "Bridges in a graph", "companies": ["Amazon"]},
+  {"id": 79, "category": "Graph", "difficulty": "Medium", "question": "Number of islands", "companies": ["Amazon"]},
+  {"id": 80, "category": "Graph", "difficulty": "Medium", "question": "Flood fill algorithm", "companies": ["Microsoft"]},
+  {"id": 81, "category": "Graph", "difficulty": "Medium", "question": "Replace Os with Xs", "companies": ["Amazon"]},
+  {"id": 82, "category": "Graph", "difficulty": "Medium", "question": "Topological Sort", "companies": ["DE Shaw"]},
+  {"id": 83, "category": "Graph", "difficulty": "Medium", "question": "Shortest Prime Path", "companies": ["Adobe"]},
+  {"id": 84, "category": "Graph", "difficulty": "Hard", "question": "Word Ladder", "companies": ["Flipkart"]},
+  {"id": 85, "category": "Graph", "difficulty": "Hard", "question": "Critical Connections", "companies": ["Amazon"]},
+  {"id": 86, "category": "Graph", "difficulty": "Hard", "question": "Alien Dictionary", "companies": ["Amazon"]},
+  {"id": 87, "category": "Graph", "difficulty": "Hard", "question": "Number of Provinces", "companies": ["Microsoft"]},
+  {"id": 88, "category": "Greedy", "difficulty": "Easy", "question": "Maximum sum without adjacents", "companies": ["DE Shaw"]},
+  {"id": 89, "category": "Greedy", "difficulty": "Medium", "question": "Binary Searchable elements", "companies": ["Microsoft", "Media.net"]},
+  {"id": 90, "category": "Greedy", "difficulty": "Medium", "question": "Minimum Platforms needed", "companies": ["Microsoft"]},
+  {"id": 91, "category": "Dynamic Programming", "difficulty": "Easy", "question": "Gold mine problem", "companies": ["Samsung"]},
+  {"id": 92, "category": "Dynamic Programming", "difficulty": "Easy", "question": "Dice throw problem", "companies": ["Microsoft"]},
+  {"id": 93, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Count ways to reach Nth stair", "companies": ["Adobe"]},
+  {"id": 94, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Max of Min", "companies": ["Amazon"]},
+  {"id": 95, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Subset sum problem", "companies": ["Amazon"]},
+  {"id": 96, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Coin change", "companies": ["Samsung"]},
+  {"id": 97, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Egg dropping puzzle", "companies": ["Samsung"]},
+  {"id": 98, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Longest Palindromic substring", "companies": ["Microsoft"]},
+  {"id": 99, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Longest Length of Arithmetic Progression", "companies": ["Adobe"]},
+  {"id": 100, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Wildcard Matching", "companies": ["Adobe"]},
+  {"id": 101, "category": "Dynamic Programming", "difficulty": "Medium", "question": "LCS of 3 strings", "companies": ["DE Shaw"]},
+  {"id": 102, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Special Keyboard", "companies": ["Microsoft"]},
+  {"id": 103, "category": "Dynamic Programming", "difficulty": "Medium", "question": "2D Kadane", "companies": ["Microsoft"]},
+  {"id": 104, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Maximum sum of elements not part of LIS", "companies": ["Flipkart"]},
+  {"id": 105, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Box stacking", "companies": ["Amazon"]},
+  {"id": 106, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Weighted Job Scheduling", "companies": ["Microsoft"]},
+  {"id": 107, "category": "Dynamic Programming", "difficulty": "Medium", "question": "Get minimum squares", "companies": ["Amazon"]},
+  {"id": 108, "category": "Dynamic Programming", "difficulty": "Hard", "question": "Maximum profit", "companies": ["Amazon"]},
+  {"id": 109, "category": "Dynamic Programming", "difficulty": "Hard", "question": "Longest increasing path in Matrix", "companies": ["DE Shaw"]},
+  {"id": 110, "category": "Dynamic Programming", "difficulty": "Hard", "question": "Minimum operations to convert array A to B", "companies": ["Codenation", "Google"]},
+  {"id": 111, "category": "Dynamic Programming", "difficulty": "Hard", "question": "Number of Words with K maximum distinct vowels", "companies": ["Adobe"]},
+  {"id": 112, "category": "Dynamic Programming", "difficulty": "Hard", "question": "Palindrome Partitioning", "companies": ["Google"]},
+  {"id": 113, "category": "Dynamic Programming", "difficulty": "Hard", "question": "Count occurrences of a given word in a 2D array", "companies": ["Paytm"]},
+  {"id": 114, "category": "Trie", "difficulty": "Medium", "question": "Prefix match with other strings", "companies": ["Samsung"]},
+  {"id": 115, "category": "Trie", "difficulty": "Hard", "question": "Palindrome pair in an array of words", "companies": ["Flipkart"]},
+  {"id": 116, "category": "Trie", "difficulty": "Hard", "question": "Word Break", "companies": ["Morgan Stanley"]},
+  {"id": 117, "category": "Trie", "difficulty": "Hard", "question": "Find duplicate rows in a binary matrix", "companies": ["Microsoft"]}
+];
+
+const EXACT_GFG_LINKS = {
+  "Minimum steps to make a product equal to one": "https://www.geeksforgeeks.org/problems/minimum-steps-to-make-product-equal-to-one/1",
+  "Missing Point of a Parallelogram": "https://www.geeksforgeeks.org/problems/missing-point-of-a-parallelogram0146/1",
+  "Count of the sum of consecutive": "https://www.geeksforgeeks.org/problems/count-of-sum-of-consecutives3741/1",
+  "Even and Odd": "https://www.geeksforgeeks.org/problems/even-and-odd/1",
+  "Find all pairs with a given sum": "https://www.geeksforgeeks.org/problems/find-all-pairs-whose-sum-is-x5808/1",
+  "Triplet Sum in Array": "https://www.geeksforgeeks.org/problems/triplet-sum-in-array-1587115621/1",
+  "Kadane's Algorithm": "https://www.geeksforgeeks.org/problems/kadanes-algorithm-1587115620/1",
+  "Count pairs in an array divisible by K": "https://www.geeksforgeeks.org/problems/count-pairs-in-array-divisible-by-k/1",
+  "Number of subsets with product less than k": "https://www.geeksforgeeks.org/problems/number-of-subsets-with-product-less-than-k/1",
+  "Sort an array of 0s, 1s, and 2s": "https://www.geeksforgeeks.org/problems/sort-an-array-of-0s-1s-and-2s4231/1",
+  "Maximum Intervals Overlap": "https://www.geeksforgeeks.org/problems/maximum-intervals-overlap5708/1",
+  "Capacity To Ship Packages Within D Days": "https://www.geeksforgeeks.org/problems/capacity-to-ship-packages-within-d-days/1",
+  "Distribute candies": "https://www.geeksforgeeks.org/problems/distribute-n-candies/1",
+  "Binary Matrix with at most K 1s": "https://www.geeksforgeeks.org/problems/largest-square-in-a-binary-matrix-with-at-most-k-1s-for-multiple-queries/1",
+  "Allocate minimum number of pages": "https://www.geeksforgeeks.org/problems/allocate-minimum-number-of-pages0937/1",
+  "Search in Sorted 2d matrix": "https://www.geeksforgeeks.org/problems/search-in-a-matrix17201720/1",
+  "Find Nth element of spiral matrix": "https://www.geeksforgeeks.org/problems/find-nth-element-of-spiral-matrix/1",
+  "Row with maximum 1s": "https://www.geeksforgeeks.org/problems/row-with-max-1s0023/1",
+  "Count all possible paths from top left to bottom right": "https://www.geeksforgeeks.org/problems/count-all-possible-paths-from-top-left-to-bottom-right3011/1",
+  "Find rectangle with corners as 1": "https://www.geeksforgeeks.org/problems/find-rectangle-with-corners-as-1--141631/1",
+  "Longest Palindromic Subsequence": "https://www.geeksforgeeks.org/problems/longest-palindromic-subsequence-1612327878/1",
+  "Count number of substrings": "https://www.geeksforgeeks.org/problems/count-number-of-substrings4528/1",
+  "Print Anagrams together": "https://www.geeksforgeeks.org/problems/print-anagrams-together/1",
+  "Longest substring without repeating characters": "https://www.geeksforgeeks.org/problems/length-of-the-longest-substring3036/1",
+  "Substrings of length k with k-1 distinct elements": "https://www.geeksforgeeks.org/problems/substrings-of-length-k-with-k-1-distinct-elements/1",
+  "Sum of two large numbers": "https://www.geeksforgeeks.org/problems/sum-of-numbers-or-number1219/1",
+  "Multiply two strings": "https://www.geeksforgeeks.org/problems/multiply-two-strings/1",
+  "Longest substring to form a Palindrome": "https://www.geeksforgeeks.org/problems/longest-substring-whose-character-rearranged-can-form-a-palindrome/1",
+  "Non Repeating Numbers": "https://www.geeksforgeeks.org/problems/finding-the-numbers0215/1",
+  "Maximum XOR of two numbers in an array": "https://www.geeksforgeeks.org/problems/maximum-xor-of-two-numbers-in-an-array/1",
+  "Construct list using given q XOR queries": "https://www.geeksforgeeks.org/problems/construct-list-using-given-q-xor-queries/1",
+  "Minimum X (xor) A": "https://www.geeksforgeeks.org/problems/x-xor-a-is-minimum-and-set-bits-in-x-b/1",
+  "Check if a word exists in a grid or not": "https://www.geeksforgeeks.org/problems/word-search/1",
+  "Generate All Possible Parentheses": "https://www.geeksforgeeks.org/problems/generate-all-possible-parentheses/1",
+  "Solve the Sudoku": "https://www.geeksforgeeks.org/problems/solve-the-sudoku-1587115621/1",
+  "Finding middle element in a Linked List": "https://www.geeksforgeeks.org/problems/finding-middle-element-in-a-linked-list/1",
+  "Delete without head pointer": "https://www.geeksforgeeks.org/problems/delete-without-head-pointer/1",
+  "Merge two sorted Linked Lists": "https://www.geeksforgeeks.org/problems/merge-two-sorted-linked-lists/1",
+  "Reverse alternate nodes in Link List": "https://www.geeksforgeeks.org/problems/given-a-linked-list-reverse-alternate-nodes-and-append-at-the-end/1",
+  "Flattening a Linked List": "https://www.geeksforgeeks.org/problems/flattening-a-linked-list/1",
+  "Remove loop in Linked List": "https://www.geeksforgeeks.org/problems/remove-loop-in-linked-list/1",
+  "Clone a Linked List with next and random pointer": "https://www.geeksforgeeks.org/problems/clone-a-linked-list-with-next-and-random-pointer/1",
+  "Intersection point in Y shaped Linked Lists": "https://www.geeksforgeeks.org/problems/intersection-point-in-y-shapped-linked-lists/1",
+  "Reorder Linked List": "https://www.geeksforgeeks.org/problems/reorder-list/1",
+  "Next Greater Element": "https://www.geeksforgeeks.org/problems/next-larger-element-1587115620/1",
+  "Clone a stack without extra space": "https://www.geeksforgeeks.org/problems/clone-a-stack-without-usinig-extra-space/1",
+  "Infix to postfix": "https://www.geeksforgeeks.org/problems/infix-to-postfix-1587115620/1",
+  "Remove K digits": "https://www.geeksforgeeks.org/problems/remove-k-digits/1",
+  "Restrictive Candy Crush": "https://www.geeksforgeeks.org/problems/restrictive-candy-crush--141631/1",
+  "Reverse each word in a given string": "https://www.geeksforgeeks.org/problems/reverse-each-word-in-a-given-string1001/1",
+  "Number following a pattern": "https://www.geeksforgeeks.org/problems/number-following-a-pattern3126/1",
+  "First non-repeating character in a stream": "https://www.geeksforgeeks.org/problems/first-non-repeating-character-in-a-stream1216/1",
+  "Rotten Oranges": "https://www.geeksforgeeks.org/problems/rotten-oranges2536/1",
+  "Maximum of all subarrays of size K": "https://www.geeksforgeeks.org/problems/maximum-of-all-subarrays-of-size-k3101/1",
+  "Kth smallest element": "https://www.geeksforgeeks.org/problems/kth-smallest-element5635/1",
+  "Minimum cost of ropes": "https://www.geeksforgeeks.org/problems/minimum-cost-of-ropes-1587115620/1",
+  "Kth element in Matrix": "https://www.geeksforgeeks.org/problems/kth-element-in-matrix/1",
+  "Find median in a stream": "https://www.geeksforgeeks.org/problems/find-median-in-a-stream-1587115620/1",
+  "Largest value in each level of Binary Tree": "https://www.geeksforgeeks.org/problems/largest-value-in-each-level/1",
+  "Diameter of Tree": "https://www.geeksforgeeks.org/problems/diameter-of-binary-tree/1",
+  "Maximum GCD of siblings of a binary tree": "https://www.geeksforgeeks.org/problems/maximum-gcd-of-siblings-of-a-binary-tree/1",
+  "Mirror tree": "https://www.geeksforgeeks.org/problems/mirror-tree/1",
+  "Single Valued Subtree": "https://www.geeksforgeeks.org/problems/single-valued-subtree/1",
+  "Minimum distance between two given nodes": "https://www.geeksforgeeks.org/problems/min-distance-between-two-given-nodes-of-a-binary-tree/1",
+  "Connect nodes at same level": "https://www.geeksforgeeks.org/problems/connect-nodes-at-same-level/1",
+  "Maximum sum leaf to root path": "https://www.geeksforgeeks.org/problems/maximum-sum-leaf-to-root-path/1",
+  "Check if Subtree": "https://www.geeksforgeeks.org/problems/check-if-subtree/1",
+  "Construct Tree from Preorder Traversal": "https://www.geeksforgeeks.org/problems/construct-tree-from-preorder-traversal/1",
+  "Clone Binary Tree with random pointer": "https://www.geeksforgeeks.org/problems/clone-a-binary-tree/1",
+  "Maximum sum of non-adjacent nodes": "https://www.geeksforgeeks.org/problems/maximum-sum-of-non-adjacent-nodes/1",
+  "Burn Binary Tree": "https://www.geeksforgeeks.org/problems/burning-tree/1",
+  "Largest BST in a Binary Tree": "https://www.geeksforgeeks.org/problems/largest-bst/1",
+  "BST to Greater Sum Tree": "https://www.geeksforgeeks.org/problems/bst-to-greater-sum-tree/1",
+  "Check if BST": "https://www.geeksforgeeks.org/problems/check-for-bst/1",
+  "BST to Max Heap": "https://www.geeksforgeeks.org/problems/bst-to-max-heap/1",
+  "Remove BST keys outside given range": "https://www.geeksforgeeks.org/problems/remove-bst-keys-outside-given-range/1",
+  "Sorted Linked List to BST": "https://www.geeksforgeeks.org/problems/sorted-list-to-bst/1",
+  "Bridges in a graph": "https://www.geeksforgeeks.org/problems/bridge-edge-in-graph/1",
+  "Number of islands": "https://www.geeksforgeeks.org/problems/find-the-number-of-islands/1",
+  "Flood fill algorithm": "https://www.geeksforgeeks.org/problems/flood-fill-algorithm1856/1",
+  "Replace Os with Xs": "https://www.geeksforgeeks.org/problems/replace-os-with-xs0052/1",
+  "Topological Sort": "https://www.geeksforgeeks.org/problems/topological-sort/1",
+  "Shortest Prime Path": "https://www.geeksforgeeks.org/problems/shortest-prime-path--141632/1",
+  "Word Ladder": "https://www.geeksforgeeks.org/problems/word-ladder/1",
+  "Critical Connections": "https://www.geeksforgeeks.org/problems/critical-connections/1",
+  "Alien Dictionary": "https://www.geeksforgeeks.org/problems/alien-dictionary/1",
+  "Number of Provinces": "https://www.geeksforgeeks.org/problems/number-of-provinces/1",
+  "Maximum sum without adjacents": "https://www.geeksforgeeks.org/problems/max-sum-without-adjacents2430/1",
+  "Binary Searchable elements": "https://www.geeksforgeeks.org/problems/binary-searchable-elements/1",
+  "Minimum Platforms needed": "https://www.geeksforgeeks.org/problems/minimum-platforms-1587115620/1",
+  "Gold mine problem": "https://www.geeksforgeeks.org/problems/gold-mine-problem2608/1",
+  "Dice throw problem": "https://www.geeksforgeeks.org/problems/dice-throw5349/1",
+  "Count ways to reach Nth stair": "https://www.geeksforgeeks.org/problems/count-ways-to-reach-the-nth-stair-1587115620/1",
+  "Max of Min": "https://www.geeksforgeeks.org/problems/player-with-max-score/1",
+  "Subset sum problem": "https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1",
+  "Coin change": "https://www.geeksforgeeks.org/problems/number-of-coins1824/1",
+  "Egg dropping puzzle": "https://www.geeksforgeeks.org/problems/egg-dropping-puzzle-1587115620/1",
+  "Longest Palindromic substring": "https://www.geeksforgeeks.org/problems/longest-palindrome-in-a-string3411/1",
+  "Longest Length of Arithmetic Progression": "https://www.geeksforgeeks.org/problems/longest-arithmetic-progression1019/1",
+  "Wildcard Matching": "https://www.geeksforgeeks.org/problems/wildcard-pattern-matching/1",
+  "LCS of 3 strings": "https://www.geeksforgeeks.org/problems/lcs-of-three-strings0028/1",
+  "Special Keyboard": "https://www.geeksforgeeks.org/problems/special-keyboard3018/1",
+  "2D Kadane": "https://www.geeksforgeeks.org/problems/maximum-sum-rectangle2948/1",
+  "Maximum sum of elements not part of LIS": "https://www.geeksforgeeks.org/problems/maximum-sum-of-elements-not-part-of-lis/1",
+  "Box stacking": "https://www.geeksforgeeks.org/problems/box-stacking/1",
+  "Weighted Job Scheduling": "https://www.geeksforgeeks.org/problems/job-sequencing-problem-1587115620/1",
+  "Get minimum squares": "https://www.geeksforgeeks.org/problems/get-minimum-squares0538/1",
+  "Maximum profit": "https://www.geeksforgeeks.org/problems/maximum-profit4657/1",
+  "Longest increasing path in Matrix": "https://www.geeksforgeeks.org/problems/longest-increasing-path-in-a-matrix/1",
+  "Minimum operations to convert array A to B": "https://www.geeksforgeeks.org/problems/minimum-insertions-to-make-two-arrays-equal/1",
+  "Number of Words with K maximum distinct vowels": "https://www.geeksforgeeks.org/problems/number-of-distinct-words-with-k-maximum-contiguous-vowels--141631/1",
+  "Palindrome Partitioning": "https://www.geeksforgeeks.org/problems/palindromic-patitioning4845/1",
+  "Count occurrences of a given word in a 2D array": "https://www.geeksforgeeks.org/problems/count-occurences-of-a-given-word-in-a-2-d-array/1",
+  "Prefix match with other strings": "https://www.geeksforgeeks.org/problems/prefix-match-with-other-strings/1",
+  "Palindrome pair in an array of words": "https://www.geeksforgeeks.org/problems/palindrome-pairs/1",
+  "Word Break": "https://www.geeksforgeeks.org/problems/word-break-trie--141631/1",
+  "Find duplicate rows in a binary matrix": "https://www.geeksforgeeks.org/problems/find-duplicate-rows-in-a-binary-matrix/1"
+};
+
+const KEY="product_dsa_tracker_v1";
+let state=JSON.parse(localStorage.getItem(KEY)||"{}");
+let currentNoteId=null;
+let openCats=JSON.parse(localStorage.getItem(KEY+"_open")||"{}");
+
+function getSolveUrl(qText){
+  const clean = qText.trim();
+  return EXACT_GFG_LINKS[clean] || `https://www.geeksforgeeks.org/search/?q=${encodeURIComponent(clean)}`;
+}
+
+function save(){localStorage.setItem(KEY,JSON.stringify(state));updateStats()}
+function item(id){return state[id] ||= {done:false,star:false,note:""}}
+
+function updateStats(){
+  const total=DATA.length, solved=DATA.filter(x=>item(x.id).done).length;
+  const starred=DATA.filter(x=>item(x.id).star).length, noted=DATA.filter(x=>item(x.id).note?.trim()).length;
+  document.getElementById("total").textContent=total;
+  document.getElementById("solved").textContent=solved;
+  document.getElementById("starred").textContent=starred;
+  document.getElementById("noted").textContent=noted;
+  document.getElementById("overallBar").style.width=(total?solved/total*100:0)+"%";
+}
+
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function todayPretty(){return new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})}
+function dailyState(){const k=todayKey();return state._daily ||= {}, state._daily[k] ||= {items:[],completed:[]}, state._daily[k]}
+
+function recordTodayCompletion(id){
+  const d=dailyState(); if(!d.completed.includes(id)) d.completed.push(id); save();
+}
+
+function addTodo(id){
+  const d=dailyState(); if(!d.items.includes(id)) d.items.push(id); save(); renderTodo(); closeAddTodo();
+}
+
+function removeTodo(id){
+  const d=dailyState(); d.items=d.items.filter(x=>x!==id); d.completed=d.completed.filter(x=>x!==id); save(); renderTodo();
+}
+
+function toggleTodo(id){
+  const d=dailyState(), i=d.completed.indexOf(id);
+  const checked=i<0;
+  if(checked) d.completed.push(id); else d.completed.splice(i,1);
+  item(id).done=checked;
+  save(); render(); renderTodo();
+  toast(checked ? "Marked solved ✓" : "Marked unsolved");
+}
+
+function renderTodo(){
+  const d=dailyState();
+  if(document.getElementById("todoPageLabel")) document.getElementById("todoPageLabel").textContent=todayPretty();
+  const done=d.completed.filter(id=>d.items.includes(id)).length;
+  const total=d.items.length;
+  document.getElementById("dailyCount").textContent=`${done} / ${total}`;
+  document.getElementById("dailyBar").style.width=(total?done/total*100:0)+"%";
+  const el=document.getElementById("todoList"), empty=document.getElementById("todoEmpty");
+  empty.style.display=total?"none":"block";
+  el.innerHTML=d.items.map(id=>{
+    const q=DATA.find(x=>x.id===id); if(!q)return "";
+    const checked=d.completed.includes(id);
+    const solveUrl = getSolveUrl(q.question);
+    return `<div class="todo-item ${checked?"done":""}">
+      <input class="check" type="checkbox" ${checked?"checked":""} onchange="toggleTodo(${id})">
+      <div><div class="todo-title">${esc(q.question)}</div><div class="todo-meta">${esc(q.category)} · ${q.difficulty} · ${esc(q.companies.join(", "))}</div></div>
+      <div class="todo-links"><a class="linkbtn solve" target="_blank" rel="noopener" href="${solveUrl}">↗ Solve</a></div>
+      <button class="todo-remove" onclick="removeTodo(${id})" title="Remove">×</button>
+    </div>`;
+  }).join("");
+}
+
+function openAddTodo(){document.getElementById("addTodoBack").classList.add("show");renderTodoChoices()}
+function closeAddTodo(){document.getElementById("addTodoBack").classList.remove("show")}
+function closeAddBackdrop(e){if(e.target.id==="addTodoBack")closeAddTodo()}
+
+function renderTodoChoices(){
+  const term=(document.getElementById("todoSearch").value||"").toLowerCase();
+  const d=dailyState();
+  const opts=DATA.filter(q=>!d.items.includes(q.id) && (q.question+" "+q.category+" "+q.companies.join(" ")).toLowerCase().includes(term));
+  document.getElementById("todoSelect").innerHTML=opts.map(q=>`<option value="${q.id}">${esc(q.question)} — ${esc(q.category)} · ${q.difficulty}</option>`).join("");
+}
+
+function addSelectedTodo(){
+  const v=document.getElementById("todoSelect").value; if(v)addTodo(Number(v)); else toast("Select a question first");
+}
+
+function showHistory(){
+  const daily=state._daily||{};
+  const keys=Object.keys(daily).filter(k=>k!=="_daily").sort().reverse();
+  const el=document.getElementById("historyList");
+  el.innerHTML=keys.length?keys.map(k=>{
+    const d=daily[k], total=d.items?.length||0, done=(d.completed||[]).filter(id=>(d.items||[]).includes(id)).length;
+    return `<div class="history-day"><strong>${new Date(k+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})}</strong><span>${done} of ${total} planned questions completed · ${total?Math.round(done/total*100):0}%</span></div>`;
+  }).join(""):`<div class="todo-empty">No daily history yet. Start adding questions to today's list.</div>`;
+  document.getElementById("historyBack").classList.add("show");
+}
+
+function closeHistory(){document.getElementById("historyBack").classList.remove("show")}
+function closeHistoryBackdrop(e){if(e.target.id==="historyBack")closeHistory()}
+
+function toggleTheme(){
+  document.documentElement.classList.toggle("dark");
+  localStorage.setItem(KEY+"_theme",document.documentElement.classList.contains("dark")?"dark":"light");
+  const dark=document.documentElement.classList.contains("dark");
+  document.querySelector('[onclick="toggleTheme()"] span').textContent=dark?"Light mode":"Dark mode";
+  document.querySelector('[onclick="toggleTheme()"]').firstChild.textContent=dark?"☀️ ":"🌙 ";
+}
+
+function loadTheme(){
+  const dark=localStorage.getItem(KEY+"_theme")==="dark";
+  if(dark)document.documentElement.classList.add("dark");
+}
+
+function companies(){
+  const c=[...new Set(DATA.flatMap(x=>x.companies))].sort();
+  const el=document.getElementById("company");
+  el.innerHTML='<option value="">All companies</option>'+c.map(x=>`<option>${esc(x)}</option>`).join("");
+}
+
+function render(){
+  const search=document.getElementById("search").value.toLowerCase().trim();
+  const diff=document.getElementById("difficulty").value;
+  const comp=document.getElementById("company").value;
+  const status=document.getElementById("status").value;
+  const groups={};
+  DATA.forEach(q=>{
+    const s=item(q.id), hay=(q.question+" "+q.category+" "+q.companies.join(" ")).toLowerCase();
+    if(search&&!hay.includes(search))return;
+    if(diff&&q.difficulty!==diff)return;
+    if(comp&&!q.companies.includes(comp))return;
+    if(status==="done"&&!s.done)return;
+    if(status==="todo"&&s.done)return;
+    if(status==="star"&&!s.star)return;
+    if(status==="note"&&!s.note?.trim())return;
+    (groups[q.category] ||= []).push(q);
+  });
+  const root=document.getElementById("categories"); root.innerHTML="";
+  let visible=0;
+  Object.entries(groups).forEach(([cat,items])=>{
+    visible+=items.length;
+    const all=DATA.filter(x=>x.category===cat), done=all.filter(x=>item(x.id).done).length;
+    const open=openCats[cat]!==false;
+    const section=document.createElement("section"); section.className="category"+(open?"":" closed");
+    section.innerHTML=`<div class="cat-head" onclick="toggleCat('${escAttr(cat)}')">
+      <div class="chev">⌄</div><div class="cat-title"><strong>${esc(cat)}</strong><small>${all.length} questions</small></div>
+      <div class="cat-progress"><div class="progress"><i style="width:${all.length?done/all.length*100:0}%"></i></div></div>
+      <div class="cat-count">${done}/${all.length}</div>
+    </div><div class="cat-body">${items.map(q=>row(q)).join("")}</div>`;
+    root.appendChild(section);
+  });
+  document.getElementById("empty").style.display=visible?"none":"block";
+  updateStats();
+}
+
+function row(q){
+  const s=item(q.id), cls=s.done?"row done":"row";
+  const solveUrl = getSolveUrl(q.question);
+  return `<div class="${cls}">
+    <input class="check" type="checkbox" ${s.done?"checked":""} onchange="toggleDone(${q.id})" aria-label="Mark solved">
+    <div class="qtext">${esc(q.question)}<div class="meta"><span class="pill ${q.difficulty.toLowerCase()}">${q.difficulty}</span>${q.companies.map(c=>`<span class="pill company">${esc(c)}</span>`).join("")}</div></div>
+    <div class="question-actions">
+      <a class="linkbtn solve" href="${solveUrl}" target="_blank" rel="noopener" title="Solve on GeeksforGeeks">↗ Solve</a>
+    </div>
+    <button class="icon star ${s.star?"on":""}" onclick="toggleStar(${q.id})" title="Star for revision">★</button>
+    <button class="icon note ${s.note?.trim()?"on":""}" onclick="openNote(${q.id})" title="Take notes">▤</button>
+  </div>`;
+}
+
+function toggleDone(id){
+  item(id).done=!item(id).done;
+  const d=dailyState();
+  if(d.items.includes(id)){
+    if(item(id).done && !d.completed.includes(id)) d.completed.push(id);
+    if(!item(id).done) d.completed=d.completed.filter(x=>x!==id);
+  } else if(item(id).done) {
+    recordTodayCompletion(id);
+  }
+  save(); render(); renderTodo();
+}
+
+function toggleStar(id){item(id).star=!item(id).star;save();render();toast(item(id).star?"Added to revision ⭐":"Removed from starred")}
+
+function openNote(id){
+  currentNoteId=id; const q=DATA.find(x=>x.id===id);
+  document.getElementById("modalTitle").textContent="Notes — "+q.question;
+  document.getElementById("noteArea").value=item(id).note||"";
+  document.getElementById("modalBack").classList.add("show");
+  setTimeout(()=>document.getElementById("noteArea").focus(),50);
+}
+
+function saveNote(){
+  item(currentNoteId).note=document.getElementById("noteArea").value;
+  save();closeModal();render();toast("Note saved ✓");
+}
+
+function closeModal(){document.getElementById("modalBack").classList.remove("show");currentNoteId=null}
+function closeIfBackdrop(e){if(e.target.id==="modalBack")closeModal()}
+
+function toggleCat(cat){openCats[cat]=openCats[cat]===false;localStorage.setItem(KEY+"_open",JSON.stringify(openCats));render()}
+function expandAll(){DATA.forEach(q=>openCats[q.category]=true);localStorage.setItem(KEY+"_open",JSON.stringify(openCats));render()}
+function collapseAll(){DATA.forEach(q=>openCats[q.category]=false);localStorage.setItem(KEY+"_open",JSON.stringify(openCats));render()}
+
+function openTodoPage(){
+  document.getElementById("todoPage").classList.add("show");
+  document.body.style.overflow="hidden";
+  renderTodo();
+}
+
+function closeTodoPage(){
+  document.getElementById("todoPage").classList.remove("show");
+  document.body.style.overflow="";
+}
+
+function clearFilters(){document.getElementById("search").value="";document.getElementById("difficulty").value="";document.getElementById("company").value="";document.getElementById("status").value="";render()}
+
+function resetAll(){
+  if(!confirm("Reset ALL solved status, stars, notes and daily To-Do history? This cannot be undone.")) return;
+  state={};
+  localStorage.removeItem(KEY);
+  localStorage.removeItem(KEY+"_open");
+  save();
+  openCats={};
+  render();
+  renderTodo();
+  toast("Everything has been reset ✓");
+}
+
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window._toast);window._toast=setTimeout(()=>t.classList.remove("show"),1800)}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function escAttr(s){return esc(s).replace(/"/g,"&quot;")}
+
+loadTheme();companies();render();renderTodo();
+</script>
+</body>
+</html>
