@@ -27,7 +27,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 .cat-body{border-top:1px solid var(--line)}.category.closed .cat-body{display:none}
 .row{display:grid;grid-template-columns:42px 1fr auto auto auto;gap:12px;align-items:center;padding:13px 18px;border-bottom:1px solid #f0f2f6;transition:.18s}.row:last-child{border-bottom:0}.row:hover{background:#fbfcff}.row.done .qtext{text-decoration:line-through;color:#8992a3}
 .check{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}.qtext{font-weight:650}.meta{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.pill{font-size:11px;padding:4px 7px;border-radius:999px;font-weight:800}.easy{background:#e9f9ef;color:#138a42}.medium{background:#fff5dc;color:#a26400}.hard{background:#ffe9e9;color:#c52f2f}.company{background:#f0efff;color:#554bc4;font-weight:700}.icon{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:10px;display:grid;place-items:center;color:#687386;transition:.18s}.icon:hover{border-color:#c9cde0;transform:translateY(-1px)}.star.on{color:#f59e0b;background:#fffaf0;border-color:#f8d78b}.note.on{color:var(--accent);background:#f5f3ff;border-color:#dcd8ff}
-.empty{padding:35px;text-align:center;color:var(--muted);display:none}.footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+.empty{padding:35px;text-align:center;color:var(--muted);display:none}
+.footer{text-align:center;color:var(--muted);font-size:13px;padding:36px 20px 20px;display:grid;gap:6px;line-height:1.6}
+.footer .dev-tag{font-weight:700;color:var(--text)}
 .modal-back{position:fixed;inset:0;background:rgba(15,20,35,.45);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}.modal-back.show{display:flex}.modal{background:#fff;width:min(650px,100%);border-radius:20px;box-shadow:0 25px 80px rgba(0,0,0,.22);overflow:hidden}.modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}.modal-head h3{margin:0;font-size:17px}.modal-body{padding:20px}.notearea{width:100%;min-height:190px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:14px;outline:none}.notearea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,91,255,.1)}.modal-foot{padding:14px 20px;background:#fafbfe;display:flex;justify-content:flex-end;gap:8px}
 .toast{position:fixed;right:20px;bottom:20px;background:#172033;color:#fff;padding:12px 15px;border-radius:11px;opacity:0;transform:translateY(10px);transition:.25s;z-index:60;font-size:13px}.toast.show{opacity:1;transform:translateY(0)}
 .dark{
@@ -98,7 +100,11 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 
 <div id="categories"></div>
 <div id="empty" class="empty">No questions match your filters. Try a different search or clear the filters.</div>
-<div class="footer">Progress is stored locally in your browser. Your notes never leave this page unless you export them.</div>
+<div class="footer">
+  <div>Progress is stored locally in your browser. Your notes never leave this page unless you export them.</div>
+  <div>© 2026 Product DSA Tracker. All rights reserved.</div>
+  <div class="dev-tag">Developed by Gokavarapu Durga Harish</div>
+</div>
 </main>
 
 <div id="modalBack" class="modal-back" onclick="closeIfBackdrop(event)">
@@ -323,6 +329,7 @@ const EXACT_GFG_LINKS = {
   "Remove K digits": "https://www.geeksforgeeks.org/problems/remove-k-digits/1",
   "Restrictive Candy Crush": "https://www.geeksforgeeks.org/problems/restrictive-candy-crush--141631/1",
   "Reverse each word in a given string": "https://www.geeksforgeeks.org/problems/reverse-each-word-in-a-given-string1001/1",
+  "Number pocket following a pattern": "https://www.geeksforgeeks.org/problems/number-following-a-pattern3126/1",
   "Number following a pattern": "https://www.geeksforgeeks.org/problems/number-following-a-pattern3126/1",
   "First non-repeating character in a stream": "https://www.geeksforgeeks.org/problems/first-non-repeating-character-in-a-stream1216/1",
   "Rotten Oranges": "https://www.geeksforgeeks.org/problems/rotten-oranges2536/1",
